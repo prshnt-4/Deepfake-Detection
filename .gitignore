@@ -1,0 +1,47 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# macOS files
+.DS_Store
+
+# Local VS Code settings
+.vscode/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Datasets
+data/raw/
+data/processed/
+
+# Local model weights
+models/
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.tflite
+
+# Generated outputs
+outputs/
+
+# Local sample media
+assets/images/
+assets/videos/
+
+# Jupyter Notebook cache
+.ipynb_checkpoints/
+
+# Logs
+*.log
