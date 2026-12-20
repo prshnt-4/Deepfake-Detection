@@ -45,3 +45,5 @@ assets/videos/
 
 # Logs
 *.log
+
+data/evaluation/
