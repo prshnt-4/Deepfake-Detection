@@ -1,0 +1,77 @@
+{
+    "schema_version": "1.0.0",
+    "configuration_version": "1.0.0",
+    "status": "pending_held_out_test",
+    "model": {
+        "name": "community_forensics",
+        "task": "binary_deepfake_detection",
+        "labels": {
+            "0": "REAL",
+            "1": "FAKE"
+        }
+    },
+    "calibration": {
+        "enabled": true,
+        "method": "platt",
+        "artifact": "models/calibration/platt_scaler.joblib",
+        "artifact_sha256": "2ac7bdf81c7712bcd55ced1b7deb267935e36f2a8b21d11a5687761d1abc477b"
+    },
+    "classification": {
+        "strategy": "fixed_entropy",
+        "decision_threshold": 0.272,
+        "positive_class": "FAKE",
+        "negative_class": "REAL",
+        "abstention_class": "INCONCLUSIVE",
+        "labels": {
+            "-1": "INCONCLUSIVE",
+            "0": "REAL",
+            "1": "FAKE"
+        }
+    },
+    "uncertainty": {
+        "enabled": true,
+        "method": "predictive_entropy",
+        "log_base": 2,
+        "threshold": 0.8865062061541085,
+        "reject_operator": "greater_than",
+        "minimum": 0.0,
+        "maximum": 1.0
+    },
+    "decision_rules": {
+        "priority": [
+            "uncertainty",
+            "binary_classification"
+        ],
+        "inconclusive": "entropy > entropy_threshold",
+        "real": "entropy <= entropy_threshold and fake_probability < decision_threshold",
+        "fake": "entropy <= entropy_threshold and fake_probability >= decision_threshold"
+    },
+    "validation": {
+        "images": 180,
+        "minimum_coverage": 0.9,
+        "target_accuracy": 0.97,
+        "coverage": 0.9055555555555556,
+        "selective_accuracy": 0.9754601226993865,
+        "selective_risk": 0.024539877300613466,
+        "overall_correct_rate": 0.8833333333333333,
+        "overall_fake_detection_rate": 0.8777777777777778,
+        "accepted_images": 163,
+        "inconclusive_images": 17,
+        "remaining_errors": 4,
+        "error_capture_rate": 0.6666666666666666,
+        "all_targets_met": true
+    },
+    "evaluation": {
+        "test_subset_used": false,
+        "held_out_test_completed": false,
+        "production_validated": false
+    },
+    "provenance": {
+        "strategy_report": "outputs/reports/calibration/strategy_comparison/strategy_selection.json",
+        "strategy_report_sha256": "b701fef5743ef8394b67e104c512aa1ff4174b125bfc0902c570f7ad3b43d419",
+        "entropy_report": "outputs/reports/calibration/entropy_threshold/entropy_threshold_config.json",
+        "entropy_report_sha256": "a5a72ff6cbfe2eb23ff1f61e6b5ca96f7485fa55cdd1bc3bd3fcc510c1e0d4e8",
+        "threshold_report": "outputs/reports/calibration/calibrated_threshold.json",
+        "threshold_report_sha256": "ef2f0d7180232d83a2a0afc39fbac83894bef295b2e4d4db9dac8f45235c061e"
+    }
+}
