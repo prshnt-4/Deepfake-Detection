@@ -11,14 +11,25 @@ from transformers import (
     AutoModelForImageClassification
 )
 
+from model_artifact_verifier import ModelArtifactVerifier
+
+
 BASE_DIR = Path(__file__).resolve().parents[1]
 
 MODEL_ID = "buildborderless/CommunityForensics-DeepfakeDet-ViT"
+
+MODEL_REVISION = "ac6ee457bea904a373065754107451793b56db00"
 
 
 class CommunityForensicsDetector:
 
     def __init__(self):
+
+        self.model_id = MODEL_ID
+        self.model_revision = MODEL_REVISION
+
+        self.artifact_verifier = ModelArtifactVerifier()
+        self.integrity_report = None
 
         if torch.cuda.is_available():
             self.device = torch.device("cuda")
@@ -42,26 +53,61 @@ class CommunityForensicsDetector:
 
     def load(self):
 
+        if self.model is not None and self.processor is not None:
+            return
+
         start = time.perf_counter()
 
-        self.processor = AutoImageProcessor.from_pretrained(
-            MODEL_ID
+        self.integrity_report = None
+
+        if self.artifact_verifier.model_id != self.model_id:
+            raise RuntimeError("Model repository mismatch")
+
+        if self.artifact_verifier.model_revision != self.model_revision:
+            raise RuntimeError("Model revision mismatch")
+
+        print("Verifying Model Artifact Integrity...")
+
+        integrity_report = self.artifact_verifier.require_integrity(
+            local_files_only=True
         )
 
-        self.model = (
+        print(
+            "Artifact Integrity:",
+            f"{integrity_report['verified_artifacts']}/"
+            f"{integrity_report['total_artifacts']} verified"
+        )
+
+        processor = AutoImageProcessor.from_pretrained(
+            self.model_id,
+            revision=self.model_revision,
+            local_files_only=True
+        )
+
+        model = (
             AutoModelForImageClassification
-            .from_pretrained(MODEL_ID)
+            .from_pretrained(
+                self.model_id,
+                revision=self.model_revision,
+                use_safetensors=True,
+                local_files_only=True
+            )
             .to(self.device)
         )
 
-        self.model.eval()
+        model.eval()
 
-        if self.model.config.num_labels != 1:
+        if model.config.num_labels != 1:
             raise ValueError("Expected single-logit model")
 
         self.synchronize()
 
-        print("Model Loaded:", MODEL_ID)
+        self.processor = processor
+        self.model = model
+        self.integrity_report = integrity_report
+
+        print("Model Loaded:", self.model_id)
+        print("Model Revision:", self.model_revision)
         print("Device:", self.device)
 
         print(
@@ -79,7 +125,7 @@ class CommunityForensicsDetector:
 
     def predict(self, image):
 
-        if self.model is None:
+        if self.model is None or self.processor is None:
             raise RuntimeError("Model not loaded")
 
         image = image.convert("RGB")
@@ -138,7 +184,8 @@ class CommunityForensicsDetector:
 
         return {
             "model_key": "community_forensics",
-            "model_id": MODEL_ID,
+            "model_id": self.model_id,
+            "model_revision": self.model_revision,
             "logit": logit,
             "prediction": prediction,
             "real_score": real_score,
@@ -154,10 +201,31 @@ class CommunityForensicsDetector:
             "status": "SUCCESS"
         }
 
+    def model_identity(self):
+
+        return {
+            "model_key": "community_forensics",
+            "model_id": self.model_id,
+            "model_revision": self.model_revision,
+            "revision_pinned": True,
+            "weight_format": "safetensors",
+            "input_shape": [1, 3, 384, 384],
+            "device": str(self.device),
+            "artifact_integrity_verified": (
+                self.integrity_report is not None
+                and self.integrity_report["integrity_verified"]
+            ),
+            "loaded": (
+                self.model is not None
+                and self.processor is not None
+            )
+        }
+
     def unload(self):
 
         self.model = None
         self.processor = None
+        self.integrity_report = None
 
         if self.device.type == "mps":
             torch.mps.empty_cache()
@@ -189,6 +257,7 @@ if __name__ == "__main__":
     ])
 
     if not image_paths:
+        detector.unload()
         raise RuntimeError("No test images found")
 
     records = []
@@ -218,6 +287,11 @@ if __name__ == "__main__":
             print("Image:", image_path.name)
             print("Logit:", result["logit"])
             print("Prediction:", result["prediction"])
+
+            print(
+                "Model Revision:",
+                result["model_revision"]
+            )
 
             print(
                 f"Real Score: "
@@ -265,6 +339,7 @@ if __name__ == "__main__":
         print("=" * 70)
 
         print("Images Tested:", len(records))
+        print("Model Revision:", detector.model_revision)
         print("Report Saved:", report_path)
 
         print(
