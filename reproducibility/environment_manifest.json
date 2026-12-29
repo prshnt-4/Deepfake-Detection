@@ -1,0 +1,81 @@
+{
+    "schema_version": "1.0.0",
+    "manifest_version": "1.0.0",
+    "generated_at_utc": "2026-12-29T16:53:45.066903+00:00",
+    "hash_algorithm": "sha256",
+    "environment": {
+        "name": "deepfake",
+        "python_version": "3.11.18",
+        "pytorch_version": "2.15.0",
+        "operating_system": "Darwin",
+        "architecture": "arm64",
+        "device": "mps",
+        "python_dependency_count": 89
+    },
+    "model": {
+        "model_key": "community_forensics",
+        "model_id": "buildborderless/CommunityForensics-DeepfakeDet-ViT",
+        "model_revision": "ac6ee457bea904a373065754107451793b56db00",
+        "weight_format": "safetensors",
+        "model_artifact_count": 3
+    },
+    "inference": {
+        "configuration_version": "1.0.0",
+        "calibration_method": "platt",
+        "classification_strategy": "fixed_entropy",
+        "decision_threshold": 0.272,
+        "entropy_threshold": 0.8865062061541085,
+        "production_validated": false
+    },
+    "source_control": {
+        "metadata_capture_commit": "e13f7d159108105258fdbc5c26b4cfd0770f113a",
+        "working_tree_clean_at_capture": false
+    },
+    "reproducibility_status": {
+        "dependency_snapshot_created": true,
+        "environment_export_created": true,
+        "system_metadata_created": true,
+        "artifact_fingerprints_created": true,
+        "fresh_environment_recreation_tested": false,
+        "cross_platform_reproduction_tested": false,
+        "bitwise_determinism_verified": false
+    },
+    "artifact_count": 7,
+    "artifacts": {
+        "python_dependencies": {
+            "path": "reproducibility/requirements-lock.txt",
+            "size_bytes": 1556,
+            "sha256": "7586e435de37cc0d04a0d24c018c3d1c4ba2638beeff99dee1cce3edb4e66f53"
+        },
+        "conda_environment": {
+            "path": "reproducibility/environment.yml",
+            "size_bytes": 2558,
+            "sha256": "93c4722e1cdccfc8a72a3ae77ab6a62bdc20ea946bb89eb44b3e719404ee4dba"
+        },
+        "conda_explicit_snapshot": {
+            "path": "reproducibility/conda-explicit.txt",
+            "size_bytes": 1632,
+            "sha256": "1f069ce0a5bf3e7c738ee3e22de9fc4470eeecc320fcd5f22e06af920523c7e7"
+        },
+        "system_metadata": {
+            "path": "reproducibility/system_metadata.json",
+            "size_bytes": 1318,
+            "sha256": "63cde2af3ab5ab71f3c922760e0c9d4e276e62fbc8d2f4ad2abc5c67b662f9e3"
+        },
+        "model_artifact_configuration": {
+            "path": "configs/model_artifacts.json",
+            "size_bytes": 594,
+            "sha256": "5840f651fbb0c67d85bc9b7c2fe1e40329dd94ce395957b9a252f8d53343b9a9"
+        },
+        "inference_configuration": {
+            "path": "configs/inference_config.json",
+            "size_bytes": 2781,
+            "sha256": "cc811d9f49f5087057009343e4904ca972f311a9644de1708cfb90092febef00"
+        },
+        "calibration_artifact": {
+            "path": "models/calibration/platt_scaler.joblib",
+            "size_bytes": 879,
+            "sha256": "2ac7bdf81c7712bcd55ced1b7deb267935e36f2a8b21d11a5687761d1abc477b"
+        }
+    }
+}
